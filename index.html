@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luksong Baka Game</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom, #87ceeb, #98fb98);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    h1 {
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 600px;
+      height: 300px;
+      background: #fdf5e6;
+      border: 4px solid #22b259;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    /* Jumper */
+    #jumper {
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+      width: 50px;
+      height: 80px;
+      background: #4682b4;
+      border-radius: 50%;
+      text-align: center;
+      font-size: 2rem;
+      line-height: 80px;
+      color: white;
+    }
+
+    /* Cow */
+    #cow {
+      position: absolute;
+      bottom: 0;
+      right: -100px;
+      width: 80px;
+      height: 60px;
+      background: white;
+      border: 3px solid black;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 2rem;
+      line-height: 60px;
+    }
+
+    #score {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      color: #064420;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Luksong Baka 🐄</h1>
+  <div id="gameArea">
+    <div id="jumper">👤</div>
+    <div id="cow">🐄</div>
+  </div>
+  <p id="score">Score: 0</p>
+  <p>Press <b>SPACE</b> to jump!</p>
+
+  <script>
+    const jumper = document.getElementById("jumper");
+    const cow = document.getElementById("cow");
+    const scoreDisplay = document.getElementById("score");
+
+    let isJumping = false;
+    let score = 0;
+    let jumpHeight = 0;
+    let cowSpeed = 4;
+
+    document.addEventListener("keydown", (event) => {
+      if (event.code === "Space" && !isJumping) {
+        jump();
+      }
+    });
+
+    function jump() {
+      isJumping = true;
+      let upInterval = setInterval(() => {
+        if (jumpHeight >= 120) {
+          clearInterval(upInterval);
+          let downInterval = setInterval(() => {
+            if (jumpHeight <= 0) {
+              clearInterval(downInterval);
+              isJumping = false;
+            }
+            jumpHeight -= 5;
+            jumper.style.bottom = jumpHeight + "px";
+          }, 20);
+        }
+        jumpHeight += 5;
+        jumper.style.bottom = jumpHeight + "px";
+      }, 20);
+    }
+
+    function moveCow() {
+      let cowX = 600; // start from right
+      const moveInterval = setInterval(() => {
+        cowX -= cowSpeed;
+        cow.style.left = cowX + "px";
+
+        // Collision detection
+        const jumperBottom = parseInt(jumper.style.bottom || "0");
+        if (cowX < 100 && cowX > 30 && jumperBottom < 50) {
+          clearInterval(moveInterval);
+          alert("Game Over! Your Score: " + score);
+          resetGame();
+        }
+
+        // If cow passes successfully
+        if (cowX < -80) {
+          score++;
+          cowSpeed += 0.5; // increase speed
+          scoreDisplay.textContent = "Score: " + score;
+          clearInterval(moveInterval);
+          moveCow();
+        }
+      }, 20);
+    }
+
+    function resetGame() {
+      score = 0;
+      cowSpeed = 4;
+      scoreDisplay.textContent = "Score: 0";
+      moveCow();
+    }
+
+    moveCow(); // Start game
+  </script>
+</body>
+</html>
